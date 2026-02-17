@@ -3,16 +3,18 @@ const mongoose = require('mongoose');
 const User = require('./models/userModel');
 const Trainer = require('./models/trainerModel');
 const Workout = require('./models/workoutModel');
+const Schedule = require('./models/scheduleModel'); // Add this line
 
 const Data = async () => {
     try {
         await mongoose.connect(process.env.MONGODB_URI);
         console.log('Connected to MongoDB');
 
-  
+        // Clear all collections
         await User.deleteMany({});
         await Trainer.deleteMany({});
         await Workout.deleteMany({});
+        await Schedule.deleteMany({}); // Add this line
 
         // Insert Users
         const users = await User.insertMany([
@@ -141,10 +143,69 @@ const Data = async () => {
             }
         ]);
 
+        // Insert Schedules - NOW ADDING THIS SECTION
+        const schedules = await Schedule.insertMany([
+            {
+                user: users[0]._id, // Bob (basic member - but still can have schedules? This might need checking)
+                trainer: trainers[0]._id, // Mike
+                workoutType: "strength",
+                scheduledDate: new Date(2026, 2, 20, 10, 0), // March 20, 2026, 10:00 AM
+                duration: 60,
+                status: "scheduled",
+                notes: "First strength training session"
+            },
+            {
+                user: users[1]._id, // John (premium)
+                trainer: trainers[1]._id, // Sarah
+                workoutType: "yoga",
+                scheduledDate: new Date(2026, 2, 21, 14, 30), // March 21, 2026, 2:30 PM
+                duration: 45,
+                status: "scheduled",
+                notes: "Yoga for beginners"
+            },
+            {
+                user: users[2]._id, // Jane (elite)
+                trainer: trainers[3]._id, // Emily
+                workoutType: "cardio",
+                scheduledDate: new Date(2026, 2, 22, 9, 0), // March 22, 2026, 9:00 AM
+                duration: 30,
+                status: "scheduled",
+                notes: "Early morning cardio"
+            },
+            {
+                user: users[3]._id, // Alice (premium, inactive)
+                trainer: trainers[4]._id, // Alex
+                workoutType: "cross-fit",
+                scheduledDate: new Date(2026, 2, 18, 16, 0), // March 18, 2026, 4:00 PM (past)
+                duration: 60,
+                status: "completed",
+                notes: "Great session, pushed hard"
+            },
+            {
+                user: users[4]._id, // Charlie (elite)
+                trainer: trainers[0]._id, // Mike
+                workoutType: "strength",
+                scheduledDate: new Date(2026, 2, 23, 11, 0), // March 23, 2026, 11:00 AM
+                duration: 60,
+                status: "scheduled",
+                notes: "Strength training - focus on deadlifts"
+            },
+            {
+                user: users[1]._id, // John (premium)
+                trainer: trainers[2]._id, // David (unavailable)
+                workoutType: "cardio",
+                scheduledDate: new Date(2026, 2, 24, 15, 0), // March 24, 2026, 3:00 PM
+                duration: 45,
+                status: "cancelled",
+                notes: "Cancelled due to trainer unavailability"
+            }
+        ]);
+
         console.log('Sample data inserted successfully!');
         console.log(`Users created: ${users.length}`);
         console.log(`Trainers created: ${trainers.length}`);
         console.log(`Workouts created: ${workouts.length}`);
+        console.log(`Schedules created: ${schedules.length}`); // Add this line
 
         mongoose.disconnect();
     } catch (error) {
